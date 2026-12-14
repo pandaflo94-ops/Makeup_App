@@ -264,7 +264,7 @@ const LOOKS = [
 // ================= State =================
 const look = {lip:null, finish:'satin', eye:null, liner:null, linerStyle:'classic', blush:null, glow:false, glitter:false, crown:false, stars:false, hearts:false, name:''};
 const amt = {lip:.75, eye:.65, liner:.8, blush:.55};
-const ui = {tab:'looks', paint:PAINTS[0], size:1, washStart:-1, comparing:false};
+const ui = {tab:'looks', paint:PAINTS[0], size:1, washStart:-1, comparing:false, magnet:true};
 const strokes = [], photos = [];
 
 // ================= Sounds and messages =================
@@ -353,7 +353,8 @@ function renderPane(){
       + `<div class="paints">${PAINTS.map(c=>`<button class="dot${ui.paint===c?' on':''}" style="background:${c}" data-act="pcolor" data-name="${c}" aria-label="Paint color"></button>`).join('')}</div>`
       + `<div class="chips">${SIZES.map(([,px],i)=>`<button class="size${ui.size===i?' on':''}" data-act="psize" data-name="${i}" aria-label="${['Thin','Medium','Thick'][i]} brush"><i style="width:${px}px;height:${px}px"></i></button>`).join('')}
          <button class="pill" data-act="pundo">Undo</button><button class="pill" data-act="pclear">Clear paint</button></div>`
-      + `<div class="hint">Your drawing sticks to your face, even when you move. Wash face wipes it all off.</div>`;
+      + toggle('magnet','Magnet: lines snap to the eyes, brows and lips',ui.magnet)
+      + `<div class="hint">With the magnet on, start drawing near an eye and the line follows the lashes. Start on the lips and it traces the lip edge. Your drawing sticks to your face, even when you move.</div>`;
   }
   $('pane').innerHTML = h;
 }
@@ -390,6 +391,7 @@ document.addEventListener('click', e => {
     case 'stk': look[name]=!look[name]; say(look[name]?{glitter:'Sparkle sparkle!',crown:'A real princess!',stars:'Twinkle twinkle!',hearts:'So much love!'}[name]:'Off it goes!'); break;
     case 'pcolor': ui.paint=name; break;
     case 'psize': ui.size=+name; break;
+    case 'magnet': ui.magnet=!ui.magnet; say(ui.magnet?'Magnet on!':'Magnet off'); break;
     case 'pundo': strokes.pop(); break;
     case 'pclear': strokes.length=0; say('Fresh face!'); break;
   }
@@ -655,7 +657,59 @@ function pin(p,f){
   if(f.mesh){ let best=Infinity; for(let k=0;k<f.mesh.length;k++){ const q=f.mesh[k], d=(q.x-p.x)**2+(q.y-p.y)**2; if(d<best){best=d;i=k;} } base=f.mesh[i]; }
   const d=sub(p,base); return {i, dx:dot(d,f.right)/f.width, dy:dot(d,f.up)/f.width};
 }
-function unpin(a,f){ const base=a.i>=0&&f.mesh?f.mesh[a.i]:f.center; return add(base,add(mul(f.right,a.dx*f.width),mul(f.up,a.dy*f.width))); }
+// Fill gaps along a magnet line so a jump of the finger still follows the curve.
+function addPin(d,a){
+  const b=d.pts[d.pts.length-1];
+  if(a.m && b && b.m===a.m){
+    let dt=a.t-b.t; if(a.m==='lips'){ if(dt>.5) dt-=1; else if(dt<-.5) dt+=1; }
+    const n=Math.floor(Math.abs(dt)/.02);
+    for(let k=1;k<=n;k++){ let t=b.t+dt*k/(n+1); t=a.m==='lips'?(t+1)%1:t; d.pts.push({m:a.m,t}); }
+  }
+  d.pts.push(a);
+}
+function pinFor(p,f,magnet,prev){ return magnet ? {m:magnet, t:nearestOn(magnetLine(f,magnet),p,prev&&prev.m===magnet?prev.t:null,magnet==='lips').t} : pin(p,f); }
+// ----- Magnet: snap paint onto face lines -----
+function magnetLine(f,key){
+  if(key==='lips') return [...f.outer, f.outer[0]];
+  const e=f.eyes[+key.slice(-1)], kind=key.slice(0,-1);
+  if(kind==='up') return e.up.map(p=>add(p,mul(e.lift,f.width*.006)));
+  if(kind==='lo') return e.lo.map(p=>add(p,mul(e.lift,-f.width*.004)));
+  if(kind==='brow') return e.brow;
+  return null;
+}
+function nearestOn(poly,p,prevT=null,closed=false){
+  // With prevT, prefer points close along the line to the last one, so a stroke
+  // glides around the lips instead of jumping between the top and bottom edges.
+  let best=Infinity, bestD=Infinity, bt=0, total=0; const lens=[];
+  for(let i=0;i<poly.length-1;i++){ lens.push(dist(poly[i],poly[i+1])); total+=lens[i]; }
+  let acc=0;
+  for(let i=0;i<poly.length-1;i++){
+    const a=poly[i], b=poly[i+1], ab=sub(b,a), L2=dot(ab,ab)||1, u=Math.max(0,Math.min(1,dot(sub(p,a),ab)/L2));
+    const d=dist(p,add(a,mul(ab,u))), t=(acc+u*lens[i])/(total||1);
+    let jump=0; if(prevT!=null){ jump=Math.abs(t-prevT); if(closed) jump=Math.min(jump,1-jump); jump*=total*.3; }
+    if(d+jump<best){ best=d+jump; bestD=d; bt=t; }
+    acc+=lens[i];
+  }
+  return {d:bestD,t:bt};
+}
+function pointOn(poly,t){
+  let total=0; const lens=[]; for(let i=0;i<poly.length-1;i++){ lens.push(dist(poly[i],poly[i+1])); total+=lens[i]; }
+  let want=t*total;
+  for(let i=0;i<lens.length;i++){ if(want<=lens[i]||i===lens.length-1) return lerp(poly[i],poly[i+1],Math.min(1,want/(lens[i]||1))); want-=lens[i]; }
+  return poly[0];
+}
+function pickMagnet(p,f){
+  let best=null;
+  const keys=['lips','up0','up1','lo0','lo1','brow0','brow1'];
+  for(const k of keys){
+    const {d}=nearestOn(magnetLine(f,k),p), limit=f.width*(k==='lips'?.05:k.startsWith('brow')?.035:.045);
+    if(d<limit && (!best||d<best.d)) best={k,d};
+  }
+  if(!best){ const lp=new Path2D(); smooth(lp,f.outer); if(ctx.isPointInPath(lp,p.x,p.y)) best={k:'lips'}; }
+  return best&&best.k;
+}
+function unpin(a,f){
+  if(a.m) return pointOn(magnetLine(f,a.m),a.t); const base=a.i>=0&&f.mesh?f.mesh[a.i]:f.center; return add(base,add(mul(f.right,a.dx*f.width),mul(f.up,a.dy*f.width))); }
 function paintStrokes(ctx,f,W,H){
   const kind=f.mesh?'live':'toy', list=strokes.filter(s=>s.kind===kind&&s.pts.length); if(!list.length) return;
   for(const s of list){
@@ -677,12 +731,14 @@ canvas.addEventListener('pointerdown',e=>{
   if(!lastFace){ say('Peek in the mirror first!'); return; }
   e.preventDefault(); canvas.setPointerCapture(e.pointerId);
   const p=canvasPoint(e);
-  drawing={kind:lastFace.mesh?'live':'toy', color:ui.paint, size:SIZES[ui.size][0], pts:[pin(p,lastFace)], last:p};
+  const mag=ui.magnet?pickMagnet(p,lastFace):null;
+  drawing={kind:lastFace.mesh?'live':'toy', color:ui.paint, size:SIZES[ui.size][0], magnet:mag, pts:[pinFor(p,lastFace,mag)], last:p};
   strokes.push(drawing); look.name='';
+  if(mag) say(mag==='lips'?'Magnet: lips!':mag.startsWith('brow')?'Magnet: brow!':'Magnet: eye line!');
 });
 canvas.addEventListener('pointermove',e=>{
   if(!drawing||!lastFace) return;
-  for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])){ const p=canvasPoint(ev); if(dist(p,drawing.last)<3) continue; drawing.pts.push(pin(p,lastFace)); drawing.last=p; }
+  for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])){ const p=canvasPoint(ev); if(dist(p,drawing.last)<3) continue; addPin(drawing, pinFor(p,lastFace,drawing.magnet,drawing.pts[drawing.pts.length-1])); drawing.last=p; }
 });
 ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>{ drawing=null; }));
 
