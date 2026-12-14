@@ -72,7 +72,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;min-height:
 .bulbs{position:absolute;top:30px;bottom:30px;width:16px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 .bulbs.l{left:7px}.bulbs.r{right:7px}
 .bulbs i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 40% 35%,#fff,#fff3c9 55%,var(--gold));
-  box-shadow:0 0 10px 3px rgba(255,214,90,.8);animation:glow 2.4s ease-in-out infinite alternate}
+  box-shadow:0 0 12px 4px rgba(255,214,90,.85)}
 .bulbs i:nth-child(2n){animation-delay:-.8s}.bulbs i:nth-child(3n){animation-delay:-1.6s}
 @keyframes glow{from{box-shadow:0 0 6px 2px rgba(255,214,90,.5)}to{box-shadow:0 0 16px 6px rgba(255,214,90,.95)}}
 .glass{flex:1;position:relative;overflow:hidden;border-radius:18px;background:var(--glass);box-shadow:inset 0 3px 10px rgba(0,0,0,.25)}
@@ -818,7 +818,7 @@ function drawToy(ctx,W,H){
 
 // ================= Mirror loop =================
 let landmarker=null, live=false, lastVideoTime=-1, meshSmooth=null, missed=0;
-function sizeCanvas(){ const r=glass.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,1.6); const W=Math.max(1,Math.round(r.width*d)), H=Math.max(1,Math.round(r.height*d));
+function sizeCanvas(){ const r=glass.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,1.25); const W=Math.max(1,Math.round(r.width*d)), H=Math.max(1,Math.round(r.height*d));
   if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; } return {W,H}; }
 function coverMap(W,H){ const vw=video.videoWidth||1280, vh=video.videoHeight||720, s=Math.max(W/vw,H/vh), dw=vw*s, dh=vh*s, ox=(W-dw)/2, oy=(H-dh)/2;
   return {dw,dh,ox,oy,pt:l=>P(ox+(1-l.x)*dw, oy+l.y*dh)}; }
@@ -828,7 +828,14 @@ function drawWash(ctx,W,H,now){
     ctx.fillStyle='rgba(120,170,220,.12)'; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x-r*.3,y-r*.35,r*.22,r*.15,-.5,0,7); ctx.fill(); }
 }
+// Cooler devices: draw at most 30 times a second with the camera on, and 12 for the
+// cartoon face (it only needs to move for sparkles and bubbles).
+let lastDraw=-1e9;
 function frame(now){
+  requestAnimationFrame(frame);
+  const busy=live||drawing||(ui.washStart>=0&&now-ui.washStart<1800);
+  if(now-lastDraw < (busy?31:80)) return;
+  lastDraw=now;
   const {W,H}=sizeCanvas(), t=now/1000; let face=null;
   ctx.clearRect(0,0,W,H);
   if(live&&video.readyState>=2){
@@ -851,8 +858,13 @@ function frame(now){
   lastFace=face;
   if(face&&!ui.comparing) paintMakeup(ctx,face,t,W,H);
   drawWash(ctx,W,H,now);
-  requestAnimationFrame(frame);
 }
+// Rest the camera when the app is in the background.
+document.addEventListener('visibilitychange',()=>{
+  const tr=video.srcObject&&video.srcObject.getVideoTracks?video.srcObject.getVideoTracks():[];
+  if(document.hidden){ tr.forEach(x=>x.enabled=false); video.pause(); }
+  else { tr.forEach(x=>x.enabled=true); if(live) video.play().catch(()=>{}); }
+});
 let hinting=false, saved='';
 function setHint(on){ if(on===hinting) return; hinting=on; const b=$('toast'); if(on){ saved=b.textContent; b.textContent='Peek in the mirror, princess!'; } else if(saved) b.textContent=saved; }
 function setStatus(text){ const el=$('status'); el.textContent=text||''; el.hidden=!text; }
@@ -862,7 +874,7 @@ async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){ setStatus('This browser can’t use the camera here.'); return; }
   setStatus('Waking up the magic mirror…');
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540},frameRate:{ideal:30,max:30}},audio:false});
     video.srcObject=stream; await video.play(); live=true; setStatus('Loading the face magic…');
   }catch(e){ console.warn(e); setStatus(e.name==='NotAllowedError'?'The camera is off. Allow it in the browser to use the magic mirror.':'No camera found.'); $('startBox').hidden=false; return; }
   try{
