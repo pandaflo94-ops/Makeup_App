@@ -57,17 +57,18 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
 .brush svg{width:36px;height:70px;flex:none}
 
 .stage{flex:1;display:flex;align-items:stretch;gap:12px;min-height:0}
-.bulbs{display:flex;flex-direction:column;justify-content:space-around;padding:40px 0 20px}
-.bulbs i{display:block;width:24px;height:24px;border-radius:50%;background:var(--bulb);border:2px solid var(--gold);
+.bulbs{position:absolute;top:40px;bottom:40px;width:24px;display:flex;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none}
+.bulbs.l{left:-5px}.bulbs.r{right:-5px}
+.bulbs i{display:block;width:24px;height:24px;flex:none;border-radius:50%;background:var(--bulb);border:2px solid var(--gold);
   box-shadow:0 0 14px 4px rgba(255,214,107,.85);animation:glow 2.2s ease-in-out infinite alternate}
 .bulbs i:nth-child(2n){animation-delay:-.7s}.bulbs i:nth-child(3n){animation-delay:-1.4s}
 @keyframes glow{from{box-shadow:0 0 6px 2px rgba(255,214,107,.5)}to{box-shadow:0 0 18px 6px rgba(255,214,107,.95)}}
 .mirrorWrap{flex:1;position:relative;padding-top:34px;min-height:0;display:flex}
 .crownTop{position:absolute;left:50%;top:0;transform:translateX(-50%);width:120px;height:70px;z-index:3}
-.frame{flex:1;position:relative;background:var(--gold);padding:14px;border-radius:200px 200px 28px 28px;
+.frame{flex:1;position:relative;background:var(--gold);padding:14px 22px;border-radius:28px;
   box-shadow:0 10px 0 var(--goldShadow),0 16px 30px rgba(138,42,98,.25);display:flex}
 .glass{flex:1;position:relative;overflow:hidden;background:var(--glass);border:4px solid var(--goldLight);
-  border-radius:190px 190px 18px 18px}
+  border-radius:18px}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%}
 .bubble{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:#fff;
   border:3px solid var(--line);font-size:clamp(15px,2.2vw,22px);font-weight:600;white-space:nowrap;z-index:2;transition:transform .25s}
@@ -75,9 +76,23 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
 @keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:.3}70%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1);opacity:1}}
 .status{position:absolute;left:50%;transform:translateX(-50%);top:22%;text-align:center;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;
   background:rgba(255,255,255,.88);font-size:13px;font-weight:500;z-index:2;max-width:calc(100% - 32px)}
-.start{position:absolute;left:0;right:0;top:34%;display:flex;justify-content:center;z-index:4}
+.start{position:absolute;left:0;right:0;top:18%;display:flex;justify-content:center;z-index:4}
 .start[hidden],.status[hidden]{display:none}
-.start .pill{font-size:20px;height:56px;padding:0 26px;border-radius:28px}
+.start .pill{font-size:18px;height:50px;padding:0 22px;border-radius:25px}
+.glass.drawing canvas{touch-action:none;cursor:crosshair}
+.glass.drawing .bubble{bottom:auto;top:16px}
+.table.paintdock{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+body.drawing .table:not(.paintdock){display:none}
+body.drawing .table.paintdock{display:flex}
+.paintdock h2{margin:0;font-size:18px;width:100%;text-align:center}
+.dot{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);transition:transform .15s}
+.dot.on{box-shadow:0 0 0 3px var(--plum);transform:scale(1.12)}
+.size{width:44px;height:44px;border-radius:50%;background:var(--tray);display:flex;align-items:center;justify-content:center}
+.size i{display:block;border-radius:50%;background:var(--ink)}
+.size.on{box-shadow:0 0 0 3px var(--plum)}
+.tool{height:44px;padding:0 14px;border-radius:20px;background:var(--tray);font-size:15px;font-weight:600}
+.tool.done{background:var(--berry);color:#fff}
+.sep{width:2px;height:30px;background:var(--line);border-radius:2px}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5;transition:opacity .4s}
 .flash.on{opacity:1;transition:none}
 
@@ -110,11 +125,12 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
   .actions{width:100%;justify-content:center}
   .pill{height:44px;padding:0 14px;font-size:15px;gap:6px}
   .long{display:none}.short{display:inline}
-  .drawer,.cup,.table{display:none}
-  .bulbs{padding:34px 0 14px}
+  .drawer,.cup,.table,body.drawing .table.paintdock{display:none}
+  .items .dot{width:40px;height:40px}.items .size{width:40px;height:40px}.items .tool{height:40px;padding:0 12px}
+  .bulbs{width:16px;left:auto}.bulbs.l{left:-1px}.bulbs.r{right:-1px}
   .bulbs i{width:16px;height:16px}
   .tray{display:flex;flex-direction:column;gap:10px;background:#fff;border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);padding:10px}
-  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px;border:2px solid var(--line);background:var(--cream);font-size:14px;font-weight:600}
   .tab svg{width:20px;height:32px}
   .tab.on{background:var(--berry);color:#fff}
@@ -170,10 +186,11 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
     </aside>
 
     <div class="stage">
-      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="mirrorWrap">
         <svg class="crownTop" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 64 L14 16 L36 40 L60 4 L84 40 L106 16 L112 64 Z" fill="#E7B640" stroke="#B9851C" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="46" r="7" fill="#E85A9B"/><circle cx="34" cy="52" r="4.5" fill="#7FC8E8"/><circle cx="86" cy="52" r="4.5" fill="#7FC8E8"/><circle cx="14" cy="14" r="5" fill="#FFF6D6"/><circle cx="60" cy="4" r="5" fill="#FFF6D6"/><circle cx="106" cy="14" r="5" fill="#FFF6D6"/></svg>
         <div class="frame">
+          <div class="bulbs side l"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="bulbs side r"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="glass" id="glass">
             <canvas id="canvas"></canvas>
             <div class="bubble" id="bubble">Pick a color, princess!</div>
@@ -183,7 +200,6 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
           </div>
         </div>
       </div>
-      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
 
     <aside class="panel cup">
@@ -197,6 +213,8 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
     <div class="shelf lips"><h2>Lipsticks</h2><div class="lipRow" id="lipsWide"></div></div>
     <div class="shelf blushBox"><h2>Blush</h2><div class="compact" id="blushWide"></div></div>
   </section>
+
+  <section class="table paintdock" id="paintbar"></section>
 
   <section class="tray">
     <div class="tabs" id="tabs"></div>
@@ -234,9 +252,12 @@ const BRUSH_SVG = {
   lip:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="30" width="8" height="44" rx="4" fill="#C2477F"/><rect x="15" y="22" width="10" height="10" rx="2" fill="#E7B640"/><path d="M16 22 L16 8 Q20 0 24 8 L24 22 Z" fill="#FF6FA8"/></svg>`,
   blush:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="36" width="8" height="38" rx="4" fill="#C9A0E8"/><rect x="14" y="28" width="12" height="10" rx="2" fill="#E7B640"/><ellipse cx="20" cy="16" rx="15" ry="15" fill="#F7C6DA"/></svg>`,
   eye:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="17" y="34" width="6" height="40" rx="3" fill="#7FC8E8"/><rect x="15" y="26" width="10" height="10" rx="2" fill="#E7B640"/><path d="M14 26 L14 14 Q20 4 26 14 L26 26 Z" fill="#F3E7FF" stroke="#C9A0E8" stroke-width="1.5"/></svg>`,
+  paint:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="17" y="30" width="6" height="44" rx="3" fill="#9B4DCA"/><rect x="15" y="22" width="10" height="10" rx="2" fill="#E7B640"/><path d="M15 22 Q14 10 20 2 Q26 10 25 22 Z" fill="#FF6FA8"/><circle cx="31" cy="10" r="3" fill="#FFD66B"/><circle cx="8" cy="16" r="2.5" fill="#7FC8E8"/></svg>`,
   glitter:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="36" width="8" height="38" rx="4" fill="#FFD66B"/><rect x="14" y="28" width="12" height="10" rx="2" fill="#E7B640"/><path d="M8 28 Q20 -6 32 28 Z" fill="#FFF1C4" stroke="#E7B640" stroke-width="1.5"/><circle cx="16" cy="18" r="2" fill="#E85A9B"/><circle cx="23" cy="13" r="2" fill="#7FC8E8"/><circle cx="22" cy="22" r="2" fill="#C9A0E8"/></svg>`
 };
-const BRUSHES = [['lip','Lip wand'],['blush','Fluffy blush brush'],['eye','Eyeshadow brush'],['glitter','Glitter brush']];
+const BRUSHES = [['lip','Lip wand'],['blush','Fluffy blush brush'],['eye','Eyeshadow brush'],['glitter','Glitter brush'],['paint','Magic paint brush']];
+const PAINTS = ['#FF6FA8','#D7263D','#FF7F66','#FFD66B','#9EE0C0','#7FC8E8','#6C8CE8','#9B4DCA','#FFFFFF','#3B2330'];
+const SIZES = [[.018,10],[.035,16],[.06,24]];
 const STICKER_SVG = {
   crown:`<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 28 L6 8 L14 17 L20 3 L26 17 L34 8 L37 28 Z" fill="#E7B640" stroke="#B9851C" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="21" r="3" fill="#7FC8E8"/></svg>`,
   stars:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14.6 8.6 L21.5 9 L16.2 13.4 L18 20.3 L12 16.5 L6 20.3 L7.8 13.4 L2.5 9 L9.4 8.6 Z" fill="#FFD66B" stroke="#D9A520" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
@@ -247,7 +268,8 @@ const lipSvg = hex => `<svg viewBox="0 0 30 70" aria-hidden="true"><path d="M8 2
 
 // ---------- State ----------
 const look = {lip:null, eye:null, blush:null, glitter:false, crown:false, stars:false, hearts:false};
-const ui = {brush:'lip', tab:'lips', washStart:-1, faceSeen:false};
+const ui = {brush:'lip', tab:'lips', washStart:-1, faceSeen:false, draw:false, paint:PAINTS[0], size:1};
+const strokes = [];
 const photos = [];
 const $ = id => document.getElementById(id);
 
@@ -282,6 +304,11 @@ const actions = {
     if(b==='blush'){ look.blush ??= BLUSH[0]; say('Blush brush ready!'); }
     if(b==='eye'){ look.eye ??= EYES[0]; say('Eyeshadow brush ready!'); }
     if(b==='glitter') actions.glitter();
+    if(b==='paint') actions.drawMode(!ui.draw);
+  },
+  drawMode(on){
+    ui.draw=on; if(on) ui.brush='paint'; else if(ui.brush==='paint') ui.brush='lip';
+    say(on?'Draw on your face with magic paint!':'All done painting!');
   },
   glitter(){ look.glitter=!look.glitter; say(look.glitter?'Sparkle sparkle!':'Glitter all gone!'); },
   sticker(k){
@@ -291,6 +318,7 @@ const actions = {
   },
   wash(){
     Object.assign(look,{lip:null,eye:null,blush:null,glitter:false,crown:false,stars:false,hearts:false});
+    strokes.length=0;
     ui.washStart=performance.now(); say('Squeaky clean!');
   }
 };
@@ -299,8 +327,8 @@ const actions = {
 const pan = (s,on,kind) => `<button class="${kind==='eye'?'pan':'blushPan'}${s.shimmer?' shimmer':''}${on?' on':''}" style="background:${s.hex}" data-act="${kind}" data-name="${s.name}" aria-label="${s.name} ${kind==='eye'?'eyeshadow':'blush'}"></button>`;
 const lipBtn = (s,on) => `<button class="lip${on?' on':''}" data-act="lip" data-name="${s.name}" aria-label="${s.name} lipstick">${lipSvg(s.hex)}${s.name}</button>`;
 const stickerBtn = ([k,label]) => `<button class="tile sticker${look[k]?' on':''}" data-act="sticker" data-name="${k}" aria-pressed="${look[k]}">${STICKER_SVG[k]}${label}</button>`;
-const brushOn = b => b==='glitter' ? look.glitter : ui.brush===b;
-const TABS = [['lips','Lips','lip'],['eyes','Eyes','eye'],['blush','Blush','blush'],['sparkle','Sparkle','glitter']];
+const brushOn = b => b==='glitter' ? look.glitter : b==='paint' ? ui.draw : ui.brush===b;
+const TABS = [['lips','Lips','lip'],['eyes','Eyes','eye'],['blush','Blush','blush'],['sparkle','Sparkle','glitter'],['paint','Draw','paint']];
 
 function render(){
   $('stickersWide').innerHTML = STICKERS.map(stickerBtn).join('');
@@ -314,7 +342,16 @@ function render(){
   if(ui.tab==='eyes') items = EYES.map(s=>pan(s,look.eye===s,'eye')).join('');
   if(ui.tab==='blush') items = BLUSH.map(s=>pan(s,look.blush===s,'blush')).join('');
   if(ui.tab==='sparkle') items = `<button class="tile sticker${look.glitter?' on':''}" data-act="glitter" aria-pressed="${look.glitter}">${BRUSH_SVG.glitter.replace('<svg','<svg style="width:28px;height:44px"')}Glitter</button>` + STICKERS.map(stickerBtn).join('');
+  const paintControls = PAINTS.map(c=>`<button class="dot${ui.paint===c?' on':''}" style="background:${c}" data-act="pcolor" data-name="${c}" aria-label="Paint color ${c}"></button>`).join('')
+    + '<span class="sep"></span>'
+    + SIZES.map(([,px],i)=>`<button class="size${ui.size===i?' on':''}" data-act="psize" data-name="${i}" aria-label="${['Thin','Medium','Thick'][i]} brush"><i style="width:${px}px;height:${px}px"></i></button>`).join('')
+    + '<span class="sep"></span>'
+    + `<button class="tool" data-act="pundo">Undo</button><button class="tool" data-act="pclear">Clear</button><button class="tool done" data-act="pdone">Done</button>`;
+  if(ui.tab==='paint') items = paintControls;
   $('items').innerHTML = items;
+  $('glass').classList.toggle('drawing', ui.draw);
+  document.body.classList.toggle('drawing', ui.draw);
+  $('paintbar').innerHTML = '<h2>Magic paint: pick a color, then draw on your face in the mirror</h2>' + paintControls;
   const n = photos.length; $('count').hidden = !n; $('count').textContent = n;
 }
 
@@ -327,7 +364,13 @@ document.addEventListener('click', e => {
   else if(act==='brush') actions.brush(name);
   else if(act==='glitter') actions.glitter();
   else if(act==='sticker') actions.sticker(name);
-  else if(act==='tab'){ ui.tab=name; const m={lips:'lip',eyes:'eye',blush:'blush'}[name]; if(m) ui.brush=m; }
+  else if(act==='tab'){ ui.tab=name; const m={lips:'lip',eyes:'eye',blush:'blush'}[name]; if(m) ui.brush=m;
+    if(name==='paint' && !ui.draw) actions.drawMode(true); else if(name!=='paint' && ui.draw) ui.draw=false; }
+  else if(act==='pcolor'){ ui.paint=name; say('Pretty color!'); }
+  else if(act==='psize'){ ui.size=+name; }
+  else if(act==='pundo'){ strokes.pop(); }
+  else if(act==='pclear'){ strokes.length=0; say('Fresh face!'); }
+  else if(act==='pdone'){ actions.drawMode(false); if(ui.tab==='paint') ui.tab='lips'; }
   render();
 });
 $('washBtn').onclick = () => { actions.wash(); render(); };
@@ -359,7 +402,9 @@ function faceFromMesh(m){
     {pts:pick(IDX.eyeB), lid:pick(IDX.lidB), brow:pick(IDX.browB), cheek:m[IDX.cheekB]}
   ];
   if(centroid(eyes[0].pts).x > centroid(eyes[1].pts).x) eyes.reverse();
-  return finishFace(eyes, pick(IDX.outerLips), pick(IDX.innerLips), m[IDX.top], m[IDX.chin], dist(m[IDX.sideA],m[IDX.sideB]));
+  const f = finishFace(eyes, pick(IDX.outerLips), pick(IDX.innerLips), m[IDX.top], m[IDX.chin], dist(m[IDX.sideA],m[IDX.sideB]));
+  f.mesh = m;
+  return f;
 }
 
 function finishFace(eyes, outer, inner, top, chin, width){
@@ -453,6 +498,8 @@ function paintMakeup(ctx, f, t, W, H){
       sparkle(ctx,p,f.width*(.014+.016*rand(k,14)),GLITTER[(k+2)%5],twinkle(t,rand(k,15))); }
   }
 
+  paintStrokes(ctx,f);
+
   if(look.stars) [[-.62,.3,.2],[.66,.42,.15],[.6,.1,.1]].forEach(([r,u,s],i)=>
     drawStar(ctx,f.at(r,u),f.width*s,f.angle+Math.sin(t*2+i)*.12));
   if(look.hearts) [[.56,-.28,.17],[-.6,.42,.13],[-.52,-.4,.1]].forEach(([r,u,s],i)=>
@@ -518,7 +565,56 @@ function drawCartoon(ctx,W,H){
 
 // ---------- Mirror ----------
 const canvas=$('canvas'), ctx=canvas.getContext('2d'), video=$('video'), glass=$('glass');
-let landmarker=null, live=false, lastVideoTime=-1, smooth=null, missed=0;
+let landmarker=null, live=false, lastVideoTime=-1, smooth=null, missed=0, lastFace=null;
+
+// ---------- Drawing your own makeup ----------
+// Each painted point is pinned to the nearest face-mesh point, with a small
+// offset measured in face widths. So the paint moves, turns and grows with
+// the face, and even follows the lips and eyes as they move.
+const dot2=(a,b)=>a.x*b.x+a.y*b.y;
+function pin(p,f){
+  let i=-1, base=f.center;
+  if(f.mesh){ let best=Infinity; f.mesh.forEach((q,k)=>{ const d=(q.x-p.x)**2+(q.y-p.y)**2; if(d<best){best=d;i=k;} }); base=f.mesh[i]; }
+  const d=sub(p,base);
+  return {i, dx:dot2(d,f.right)/f.width, dy:dot2(d,f.up)/f.width};
+}
+function unpin(a,f){
+  const base = a.i>=0 && f.mesh ? f.mesh[a.i] : f.center;
+  return add(base, add(mul(f.right,a.dx*f.width), mul(f.up,a.dy*f.width)));
+}
+function paintStrokes(ctx,f){
+  const kind = f.mesh ? 'live' : 'toy';
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.filter=`blur(${Math.max(.5,f.width*0.003)}px)`;
+  for(const s of strokes){
+    if(s.kind!==kind || !s.pts.length) continue;
+    const pts=s.pts.map(a=>unpin(a,f));
+    ctx.strokeStyle=hexA(s.color,.82); ctx.fillStyle=hexA(s.color,.82); ctx.lineWidth=s.size*f.width;
+    ctx.beginPath();
+    if(pts.length===1){ ctx.arc(pts[0].x,pts[0].y,ctx.lineWidth/2,0,7); ctx.fill(); continue; }
+    ctx.moveTo(pts[0].x,pts[0].y);
+    for(let k=1;k<pts.length-1;k++){ const m=lerp(pts[k],pts[k+1],.5); ctx.quadraticCurveTo(pts[k].x,pts[k].y,m.x,m.y); }
+    const last=pts[pts.length-1]; ctx.lineTo(last.x,last.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+let drawing=null;
+function canvasPoint(e){ const r=canvas.getBoundingClientRect(); return P((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height); }
+canvas.addEventListener('pointerdown',e=>{
+  if(!ui.draw) return;
+  if(!lastFace){ say('Peek in the mirror first!'); return; }
+  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  const p=canvasPoint(e);
+  drawing={kind:lastFace.mesh?'live':'toy', color:ui.paint, size:SIZES[ui.size][0], pts:[pin(p,lastFace)], lastXY:p};
+  strokes.push(drawing);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drawing || !lastFace) return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of evs){ const p=canvasPoint(ev); if(dist(p,drawing.lastXY)<3) continue; drawing.pts.push(pin(p,lastFace)); drawing.lastXY=p; }
+});
+const endDraw=()=>{ drawing=null; };
+canvas.addEventListener('pointerup',endDraw); canvas.addEventListener('pointercancel',endDraw);
 
 function sizeCanvas(){
   const r=glass.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
@@ -570,6 +666,7 @@ function frame(now){
     drawCartoon(ctx,W,H);
     face=cartoonFace(W,H);
   }
+  lastFace = face;
   if(face) paintMakeup(ctx,face,t,W,H);
   drawWash(ctx,W,H,now);
   // Glass shine
@@ -620,7 +717,7 @@ $('snapBtn').onclick=()=>{
   const o=out.getContext('2d');
   o.fillStyle='#FBE3EE'; o.fillRect(0,0,out.width,out.height);
   o.fillStyle='#F6C9DD'; for(let y=14;y<out.height;y+=28) for(let x=14;x<out.width;x+=28){o.beginPath();o.arc(x,y,2.5,0,7);o.fill();}
-  const arch=(x,y,w,h,r)=>{ o.beginPath(); const tr=Math.min(w/2,h-r); o.moveTo(x,y+h-r); o.arcTo(x,y,x+w/2,y,tr); o.arcTo(x+w,y,x+w,y+h,tr); o.arcTo(x+w,y+h,x,y+h,r); o.arcTo(x,y+h,x,y,r); o.closePath(); };
+  const arch=(x,y,w,h,r)=>{ o.beginPath(); o.roundRect(x,y,w,h,r); };
   const b=Math.round(W*.025);
   arch(pad-b,pad-b,W+b*2,H+b*2,28); o.fillStyle='#E7B640'; o.fill();
   o.save(); arch(pad,pad,W,H,18); o.clip(); o.fillStyle='#EDE4FA'; o.fillRect(pad,pad,W,H); o.drawImage(canvas,pad,pad); o.restore();
@@ -643,15 +740,6 @@ $('grid').onclick=e=>{ const i=e.target.dataset?.i; if(i==null) return; current=
 $('keepBig').onclick=()=>$('big').classList.remove('open');
 $('trashBig').onclick=()=>{ photos.splice(current,1); $('big').classList.remove('open'); render(); openBook(); };
 $('saveBig').onclick=()=>{ const a=document.createElement('a'); a.href=photos[current]; a.download=`princess-lexi-${Date.now()}.jpg`; a.click(); };
-
-// Keep the mirror's top a true half circle at any size.
-const frameEl=document.querySelector('.frame');
-new ResizeObserver(()=>{
-  const fr=frameEl.getBoundingClientRect(), g=glass.getBoundingClientRect();
-  const R=Math.min(fr.width/2, fr.height-28), r=Math.min(g.width/2, g.height-18);
-  frameEl.style.borderRadius=`${R}px ${R}px 28px 28px`;
-  glass.style.borderRadius=`${r}px ${r}px 18px 18px`;
-}).observe(frameEl);
 
 render();
 requestAnimationFrame(frame);
