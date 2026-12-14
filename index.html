@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lexi's Princess Vanity</title>
+<meta name="description" content="A pretend princess makeup table. The mirror is your camera, and lipstick, eyeshadow, blush, glitter and stickers stick to your face as you move.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FBE3EE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall:#FBE3EE;--dot:#F6C9DD;--ink:#5B1840;--plum:#8A2A62;--berry:#C2477F;--line:#F2A9C9;
+  --cream:#FFF7FB;--tray:#FCE7F1;--gold:#E7B640;--goldDark:#B9851C;--goldShadow:#C79A2E;--goldLight:#FFF1C4;
+  --bulb:#FFF6D6;--glow:#FFD66B;--glass:#EDE4FA;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:'Fredoka',ui-rounded,system-ui,sans-serif;color:var(--ink);overflow:hidden;
+  background-color:var(--wall);
+  background-image:radial-gradient(var(--dot) 2.5px,transparent 3px);background-size:28px 28px;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;gap:12px;padding:14px 20px 18px}
+
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:10px}
+.title h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.actions{display:flex;gap:10px}
+.pill{white-space:nowrap;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;border:3px solid var(--line);
+  background:#fff;font-size:18px;font-weight:600;transition:transform .15s}
+.pill:active{transform:scale(.93)}
+.pill.primary{background:var(--berry);border-color:var(--berry);color:#fff;box-shadow:0 4px 0 var(--plum)}
+.pill svg{width:22px;height:22px;flex:none}
+.short{display:none}
+.count{background:var(--berry);color:#fff;border-radius:10px;font-size:13px;padding:0 7px;line-height:20px}
+
+/* Middle row */
+.middle{flex:1;display:flex;gap:16px;min-height:0}
+.panel{overflow-y:auto;background:var(--cream);border:3px solid var(--line);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.panel h2,.shelf h2{margin:0;font-size:16px;font-weight:600;text-align:center}
+.drawer{width:150px}
+.cup{width:240px}
+.hint{font-size:13px;text-align:center;color:var(--plum);line-height:1.3}
+.tile{background:#fff;border:3px solid transparent;border-radius:18px;display:flex;align-items:center;transition:transform .15s,border-color .15s}
+.tile:active{transform:scale(.92)}
+.tile.on{border-color:var(--berry)}
+.sticker{flex-direction:column;justify-content:center;gap:4px;height:88px;font-size:15px;font-weight:500}
+.sticker svg{width:44px;height:38px}
+.brush{gap:10px;height:82px;padding:0 12px;font-size:16px;font-weight:500;text-align:left}
+.brush svg{width:36px;height:70px;flex:none}
+
+.stage{flex:1;display:flex;align-items:stretch;gap:12px;min-height:0}
+.bulbs{display:flex;flex-direction:column;justify-content:space-around;padding:40px 0 20px}
+.bulbs i{display:block;width:24px;height:24px;border-radius:50%;background:var(--bulb);border:2px solid var(--gold);
+  box-shadow:0 0 14px 4px rgba(255,214,107,.85);animation:glow 2.2s ease-in-out infinite alternate}
+.bulbs i:nth-child(2n){animation-delay:-.7s}.bulbs i:nth-child(3n){animation-delay:-1.4s}
+@keyframes glow{from{box-shadow:0 0 6px 2px rgba(255,214,107,.5)}to{box-shadow:0 0 18px 6px rgba(255,214,107,.95)}}
+.mirrorWrap{flex:1;position:relative;padding-top:34px;min-height:0;display:flex}
+.crownTop{position:absolute;left:50%;top:0;transform:translateX(-50%);width:120px;height:70px;z-index:3}
+.frame{flex:1;position:relative;background:var(--gold);padding:14px;border-radius:200px 200px 28px 28px;
+  box-shadow:0 10px 0 var(--goldShadow),0 16px 30px rgba(138,42,98,.25);display:flex}
+.glass{flex:1;position:relative;overflow:hidden;background:var(--glass);border:4px solid var(--goldLight);
+  border-radius:190px 190px 18px 18px}
+.glass canvas{position:absolute;inset:0;width:100%;height:100%}
+.bubble{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:#fff;
+  border:3px solid var(--line);font-size:clamp(15px,2.2vw,22px);font-weight:600;white-space:nowrap;z-index:2;transition:transform .25s}
+.bubble.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:.3}70%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.status{position:absolute;left:50%;transform:translateX(-50%);top:22%;text-align:center;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;
+  background:rgba(255,255,255,.88);font-size:13px;font-weight:500;z-index:2;max-width:calc(100% - 32px)}
+.start{position:absolute;left:0;right:0;top:34%;display:flex;justify-content:center;z-index:4}
+.start[hidden],.status[hidden]{display:none}
+.start .pill{font-size:20px;height:56px;padding:0 26px;border-radius:28px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5;transition:opacity .4s}
+.flash.on{opacity:1;transition:none}
+
+/* Tabletop */
+.table{display:flex;gap:22px;background:#fff;border:3px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line);padding:12px 22px 14px}
+.shelf{display:flex;flex-direction:column;gap:8px}
+.shelf h2{text-align:left}
+.palette{display:grid;grid-template-columns:repeat(5,52px);gap:8px;background:var(--tray);padding:10px;border-radius:18px;border:3px solid var(--gold)}
+.pan{width:52px;height:52px;border-radius:12px;border:3px solid #fff;position:relative;overflow:hidden;transition:transform .15s}
+.pan::after{content:"";position:absolute;width:44%;height:12%;left:16%;top:18%;border-radius:9px;background:rgba(255,255,255,.35);transform:rotate(-30deg)}
+.pan.shimmer::after{background:rgba(255,255,255,.65)}
+.pan.on{border-color:var(--plum)}
+.pan:active,.lip:active,.blushPan:active{transform:scale(.9)}
+.lips{flex:1}
+.lipRow{flex:1;display:flex;justify-content:space-between;align-items:flex-end;gap:4px}
+.lip{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;padding:6px 2px;border-radius:14px;border:3px solid transparent;font-size:13px;font-weight:500;transition:transform .15s}
+.lip svg{width:30px;height:70px}
+.lip.on{background:var(--tray);border-color:var(--berry)}
+.blushBox{width:180px}
+.compact{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--tray);border-radius:60px;border:3px solid var(--gold);padding:10px}
+.blushPan{width:62px;height:62px;border-radius:50%;border:3px solid #fff;transition:transform .15s}
+.blushPan.on{border-color:var(--plum)}
+
+/* Tall layout (phones, tablets held upright) */
+.tray{display:none}
+@media (orientation:portrait),(max-height:600px){
+  .app{padding:10px 10px 12px;gap:10px}
+  .top{justify-content:center}
+  .title h1{font-size:24px}
+  .actions{width:100%;justify-content:center}
+  .pill{height:44px;padding:0 14px;font-size:15px;gap:6px}
+  .long{display:none}.short{display:inline}
+  .drawer,.cup,.table{display:none}
+  .bulbs{padding:34px 0 14px}
+  .bulbs i{width:16px;height:16px}
+  .tray{display:flex;flex-direction:column;gap:10px;background:#fff;border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);padding:10px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px;border:2px solid var(--line);background:var(--cream);font-size:14px;font-weight:600}
+  .tab svg{width:20px;height:32px}
+  .tab.on{background:var(--berry);color:#fff}
+  .items{display:flex;gap:12px;overflow-x:auto;padding:10px 12px;background:var(--tray);border:3px solid var(--gold);border-radius:22px;min-height:112px;align-items:center;scrollbar-width:none}
+  .items::-webkit-scrollbar{display:none}
+  .items>*{flex:none}
+  .items .pan{width:58px;height:58px}
+  .items .blushPan{width:70px;height:70px}
+  .items .sticker{width:84px;height:88px}
+}
+@media (orientation:portrait) and (min-width:700px){
+  .title h1{font-size:30px}
+  .long{display:inline}.short{display:none}
+  .pill{height:48px;font-size:18px}
+  .items .pan{width:66px;height:66px}
+}
+
+/* Photo book */
+.book{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background-color:var(--wall);
+  background-image:radial-gradient(var(--dot) 2.5px,transparent 3px);background-size:28px 28px}
+.book.open{display:flex}
+.bookTop{display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.bookTop h2{margin:0;font-size:26px}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;padding:0 20px 20px;align-content:start}
+.grid img{width:100%;border-radius:16px;box-shadow:0 4px 10px rgba(138,42,98,.2);cursor:pointer}
+.empty{margin:auto;text-align:center;font-size:20px;font-weight:600}
+.big{position:fixed;inset:0;z-index:11;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:rgba(91,24,64,.6)}
+.big.open{display:flex}
+.big img{max-width:100%;max-height:calc(100% - 90px);border-radius:20px}
+.big .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.bulbs i,.bubble.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title">
+      <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M3 28 L6 8 L14 17 L20 3 L26 17 L34 8 L37 28 Z" fill="#E7B640" stroke="#B9851C" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3" fill="#E85A9B"/></svg>
+      <h1>Lexi's Princess Vanity</h1>
+    </div>
+    <div class="actions">
+      <button class="pill" id="photosBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#C2477F" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18 l6-5 4 3 3-2 4 3"/></svg><span class="long">My photos</span><span class="short">Photos</span> <span class="count" id="count" hidden>0</span></button>
+      <button class="pill" id="washBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#5B9BD5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 C8 9 6 12 6 15 a6 6 0 0 0 12 0 C18 12 16 9 12 3 Z"/></svg><span class="long">Wash face</span><span class="short">Wash</span></button>
+      <button class="pill primary" id="snapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8 h3 l2-3 h6 l2 3 h3 v11 H4 Z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="long">Take a photo</span><span class="short">Photo</span></button>
+    </div>
+  </header>
+
+  <div class="middle">
+    <aside class="panel drawer">
+      <h2>Sparkle drawer</h2>
+      <div id="stickersWide" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="hint">Tap to stick on your face</div>
+    </aside>
+
+    <div class="stage">
+      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="mirrorWrap">
+        <svg class="crownTop" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 64 L14 16 L36 40 L60 4 L84 40 L106 16 L112 64 Z" fill="#E7B640" stroke="#B9851C" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="46" r="7" fill="#E85A9B"/><circle cx="34" cy="52" r="4.5" fill="#7FC8E8"/><circle cx="86" cy="52" r="4.5" fill="#7FC8E8"/><circle cx="14" cy="14" r="5" fill="#FFF6D6"/><circle cx="60" cy="4" r="5" fill="#FFF6D6"/><circle cx="106" cy="14" r="5" fill="#FFF6D6"/></svg>
+        <div class="frame">
+          <div class="glass" id="glass">
+            <canvas id="canvas"></canvas>
+            <div class="bubble" id="bubble">Pick a color, princess!</div>
+            <div class="status" id="status" hidden>Pretend mirror</div>
+            <div class="start" id="startBox"><button class="pill primary" id="startBtn">Turn on the magic mirror</button></div>
+            <div class="flash" id="flash"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <aside class="panel cup">
+      <h2>Brushes</h2>
+      <div id="brushesWide" style="display:flex;flex-direction:column;gap:10px"></div>
+    </aside>
+  </div>
+
+  <section class="table">
+    <div class="shelf"><h2>Eyeshadow</h2><div class="palette" id="eyesWide"></div></div>
+    <div class="shelf lips"><h2>Lipsticks</h2><div class="lipRow" id="lipsWide"></div></div>
+    <div class="shelf blushBox"><h2>Blush</h2><div class="compact" id="blushWide"></div></div>
+  </section>
+
+  <section class="tray">
+    <div class="tabs" id="tabs"></div>
+    <div class="items" id="items"></div>
+  </section>
+</div>
+
+<div class="book" id="book">
+  <div class="bookTop"><h2>My photos</h2><button class="pill" id="closeBook">Done</button></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="big" id="big">
+  <img id="bigImg" alt="Princess photo">
+  <div class="row">
+    <button class="pill" id="saveBig">Save to computer</button>
+    <button class="pill" id="trashBig">Throw away</button>
+    <button class="pill primary" id="keepBig">Keep it</button>
+  </div>
+</div>
+<video id="video" playsinline muted style="display:none"></video>
+
+<script type="module">
+const MP_VERSION = '1.2.3';
+const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+// ---------- Makeup data ----------
+const EYES = [['Pink Lemonade','#F7A1C4'],['Lilac Dream','#C9A0E8'],['Ocean Glitter','#7FC8E8',1],['Mint Magic','#9EE0C0'],['Sunshine','#FFD66B'],
+  ['Peach Fizz','#FFB38A'],['Unicorn','#E58FE0',1],['Berry','#C2477F'],['Starlight','#F3E7FF',1],['Royal Blue','#6C8CE8']].map(([name,hex,sh])=>({name,hex,shimmer:!!sh}));
+const LIPS = [['Bubblegum','#FF6FA8'],['Rose','#E0457B'],['Cherry','#D7263D'],['Coral','#FF7F66'],['Grape','#9B4DCA'],['Sparkle','#F6B8D0',1]].map(([name,hex,sh])=>({name,hex,shimmer:!!sh}));
+const BLUSH = [['Rosy','#F48FB1'],['Peachy','#FFAB91']].map(([name,hex])=>({name,hex}));
+const GLITTER = ['#FFFFFF','#FFD66B','#FF9CC7','#9FDCF5','#E2C6FF'];
+
+const BRUSH_SVG = {
+  lip:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="30" width="8" height="44" rx="4" fill="#C2477F"/><rect x="15" y="22" width="10" height="10" rx="2" fill="#E7B640"/><path d="M16 22 L16 8 Q20 0 24 8 L24 22 Z" fill="#FF6FA8"/></svg>`,
+  blush:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="36" width="8" height="38" rx="4" fill="#C9A0E8"/><rect x="14" y="28" width="12" height="10" rx="2" fill="#E7B640"/><ellipse cx="20" cy="16" rx="15" ry="15" fill="#F7C6DA"/></svg>`,
+  eye:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="17" y="34" width="6" height="40" rx="3" fill="#7FC8E8"/><rect x="15" y="26" width="10" height="10" rx="2" fill="#E7B640"/><path d="M14 26 L14 14 Q20 4 26 14 L26 26 Z" fill="#F3E7FF" stroke="#C9A0E8" stroke-width="1.5"/></svg>`,
+  glitter:`<svg viewBox="0 0 40 76" aria-hidden="true"><rect x="16" y="36" width="8" height="38" rx="4" fill="#FFD66B"/><rect x="14" y="28" width="12" height="10" rx="2" fill="#E7B640"/><path d="M8 28 Q20 -6 32 28 Z" fill="#FFF1C4" stroke="#E7B640" stroke-width="1.5"/><circle cx="16" cy="18" r="2" fill="#E85A9B"/><circle cx="23" cy="13" r="2" fill="#7FC8E8"/><circle cx="22" cy="22" r="2" fill="#C9A0E8"/></svg>`
+};
+const BRUSHES = [['lip','Lip wand'],['blush','Fluffy blush brush'],['eye','Eyeshadow brush'],['glitter','Glitter brush']];
+const STICKER_SVG = {
+  crown:`<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 28 L6 8 L14 17 L20 3 L26 17 L34 8 L37 28 Z" fill="#E7B640" stroke="#B9851C" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="21" r="3" fill="#7FC8E8"/></svg>`,
+  stars:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14.6 8.6 L21.5 9 L16.2 13.4 L18 20.3 L12 16.5 L6 20.3 L7.8 13.4 L2.5 9 L9.4 8.6 Z" fill="#FFD66B" stroke="#D9A520" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  hearts:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 C5 15 2 11.5 2 8 a4.8 4.8 0 0 1 10-1 a4.8 4.8 0 0 1 10 1 C22 11.5 19 15 12 20 Z" fill="#FF6FA8" stroke="#C2477F" stroke-width="1.2"/></svg>`
+};
+const STICKERS = [['crown','Crown'],['stars','Stars'],['hearts','Hearts']];
+const lipSvg = hex => `<svg viewBox="0 0 30 70" aria-hidden="true"><path d="M8 26 L8 10 Q15 0 22 6 L22 26 Z" fill="${hex}"/><rect x="6" y="24" width="18" height="10" rx="2" fill="#E7B640"/><rect x="4" y="34" width="22" height="34" rx="4" fill="#F2A9C9"/><rect x="4" y="44" width="22" height="4" fill="#E7B640"/></svg>`;
+
+// ---------- State ----------
+const look = {lip:null, eye:null, blush:null, glitter:false, crown:false, stars:false, hearts:false};
+const ui = {brush:'lip', tab:'lips', washStart:-1, faceSeen:false};
+const photos = [];
+const $ = id => document.getElementById(id);
+
+function say(text){
+  const b = $('bubble');
+  b.textContent = text;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  chime();
+}
+
+let audio;
+function chime(){
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audio.currentTime;
+    [1318.5, 1760].forEach((f,i)=>{
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.07); g.gain.exponentialRampToValueAtTime(0.06,t+i*0.07+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.07+0.35);
+      o.connect(g).connect(audio.destination); o.start(t+i*0.07); o.stop(t+i*0.07+0.4);
+    });
+  }catch(e){}
+}
+
+const actions = {
+  lip(s){ look.lip=s; ui.brush='lip'; say(`${s.name} lips!`); },
+  eye(s){ look.eye=s; ui.brush='eye'; say(`${s.name} eyes!`); },
+  blush(s){ look.blush=s; ui.brush='blush'; say(`${s.name} cheeks!`); },
+  brush(b){
+    ui.brush=b;
+    if(b==='lip'){ look.lip ??= LIPS[0]; say('Lip wand ready!'); }
+    if(b==='blush'){ look.blush ??= BLUSH[0]; say('Blush brush ready!'); }
+    if(b==='eye'){ look.eye ??= EYES[0]; say('Eyeshadow brush ready!'); }
+    if(b==='glitter') actions.glitter();
+  },
+  glitter(){ look.glitter=!look.glitter; say(look.glitter?'Sparkle sparkle!':'Glitter all gone!'); },
+  sticker(k){
+    look[k]=!look[k];
+    const on={crown:'A real princess!',stars:'Twinkle twinkle!',hearts:'So much love!'}[k];
+    say(look[k]?on:`${k[0].toUpperCase()+k.slice(1)} off!`);
+  },
+  wash(){
+    Object.assign(look,{lip:null,eye:null,blush:null,glitter:false,crown:false,stars:false,hearts:false});
+    ui.washStart=performance.now(); say('Squeaky clean!');
+  }
+};
+
+// ---------- Controls ----------
+const pan = (s,on,kind) => `<button class="${kind==='eye'?'pan':'blushPan'}${s.shimmer?' shimmer':''}${on?' on':''}" style="background:${s.hex}" data-act="${kind}" data-name="${s.name}" aria-label="${s.name} ${kind==='eye'?'eyeshadow':'blush'}"></button>`;
+const lipBtn = (s,on) => `<button class="lip${on?' on':''}" data-act="lip" data-name="${s.name}" aria-label="${s.name} lipstick">${lipSvg(s.hex)}${s.name}</button>`;
+const stickerBtn = ([k,label]) => `<button class="tile sticker${look[k]?' on':''}" data-act="sticker" data-name="${k}" aria-pressed="${look[k]}">${STICKER_SVG[k]}${label}</button>`;
+const brushOn = b => b==='glitter' ? look.glitter : ui.brush===b;
+const TABS = [['lips','Lips','lip'],['eyes','Eyes','eye'],['blush','Blush','blush'],['sparkle','Sparkle','glitter']];
+
+function render(){
+  $('stickersWide').innerHTML = STICKERS.map(stickerBtn).join('');
+  $('brushesWide').innerHTML = BRUSHES.map(([b,label])=>`<button class="tile brush${brushOn(b)?' on':''}" data-act="brush" data-name="${b}">${BRUSH_SVG[b]}${label}</button>`).join('');
+  $('eyesWide').innerHTML = EYES.map(s=>pan(s,look.eye===s,'eye')).join('');
+  $('lipsWide').innerHTML = LIPS.map(s=>lipBtn(s,look.lip===s)).join('');
+  $('blushWide').innerHTML = BLUSH.map(s=>pan(s,look.blush===s,'blush')).join('');
+  $('tabs').innerHTML = TABS.map(([t,label,icon])=>`<button class="tab${ui.tab===t?' on':''}" data-act="tab" data-name="${t}">${BRUSH_SVG[icon]}${label}</button>`).join('');
+  let items = '';
+  if(ui.tab==='lips') items = LIPS.map(s=>lipBtn(s,look.lip===s)).join('');
+  if(ui.tab==='eyes') items = EYES.map(s=>pan(s,look.eye===s,'eye')).join('');
+  if(ui.tab==='blush') items = BLUSH.map(s=>pan(s,look.blush===s,'blush')).join('');
+  if(ui.tab==='sparkle') items = `<button class="tile sticker${look.glitter?' on':''}" data-act="glitter" aria-pressed="${look.glitter}">${BRUSH_SVG.glitter.replace('<svg','<svg style="width:28px;height:44px"')}Glitter</button>` + STICKERS.map(stickerBtn).join('');
+  $('items').innerHTML = items;
+  const n = photos.length; $('count').hidden = !n; $('count').textContent = n;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const {act,name} = b.dataset;
+  if(act==='lip') actions.lip(LIPS.find(s=>s.name===name));
+  else if(act==='eye') actions.eye(EYES.find(s=>s.name===name));
+  else if(act==='blush') actions.blush(BLUSH.find(s=>s.name===name));
+  else if(act==='brush') actions.brush(name);
+  else if(act==='glitter') actions.glitter();
+  else if(act==='sticker') actions.sticker(name);
+  else if(act==='tab'){ ui.tab=name; const m={lips:'lip',eyes:'eye',blush:'blush'}[name]; if(m) ui.brush=m; }
+  render();
+});
+$('washBtn').onclick = () => { actions.wash(); render(); };
+
+// ---------- Geometry helpers ----------
+const P = (x,y)=>({x,y});
+const add=(a,b)=>P(a.x+b.x,a.y+b.y), sub=(a,b)=>P(a.x-b.x,a.y-b.y), mul=(a,s)=>P(a.x*s,a.y*s);
+const lerp=(a,b,t)=>P(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const centroid = pts => mul(pts.reduce(add,P(0,0)),1/pts.length);
+const rand = (i,salt) => { const v=Math.sin(i*12.9898+salt*78.233)*43758.5453; return v-Math.floor(v); };
+const twinkle = (t,ph) => 0.35+0.65*Math.abs(Math.sin(t*3+ph*6.28));
+
+// MediaPipe face mesh point numbers.
+const IDX = {
+  outerLips:[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],
+  innerLips:[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95],
+  eyeA:[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],
+  lidA:[33,246,161,160,159,158,157,173,133], browA:[70,63,105,66,107],
+  eyeB:[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466],
+  lidB:[263,466,388,387,386,385,384,398,362], browB:[300,293,334,296,336],
+  cheekA:205, cheekB:425, top:10, chin:152, sideA:234, sideB:454
+};
+
+/** Turns 478 mesh points (already in canvas pixels) into the face parts we paint on. */
+function faceFromMesh(m){
+  const pick = ids => ids.map(i=>m[i]);
+  let eyes = [
+    {pts:pick(IDX.eyeA), lid:pick(IDX.lidA), brow:pick(IDX.browA), cheek:m[IDX.cheekA]},
+    {pts:pick(IDX.eyeB), lid:pick(IDX.lidB), brow:pick(IDX.browB), cheek:m[IDX.cheekB]}
+  ];
+  if(centroid(eyes[0].pts).x > centroid(eyes[1].pts).x) eyes.reverse();
+  return finishFace(eyes, pick(IDX.outerLips), pick(IDX.innerLips), m[IDX.top], m[IDX.chin], dist(m[IDX.sideA],m[IDX.sideB]));
+}
+
+function finishFace(eyes, outer, inner, top, chin, width){
+  const a = centroid(eyes[0].pts), b = centroid(eyes[1].pts);
+  const angle = Math.atan2(b.y-a.y, b.x-a.x);
+  const right = P(Math.cos(angle),Math.sin(angle)), up = P(Math.sin(angle),-Math.cos(angle));
+  const height = dist(top,chin);
+  const center = lerp(top,chin,0.5);
+  return {eyes, outer, inner, angle, right, up, width, height, center, top,
+    at:(r,u)=>add(add(center,mul(right,r*width)),mul(up,u*height))};
+}
+
+// ---------- Painting ----------
+function smoothPath(ctx, pts){
+  const n=pts.length; if(n<3) return;
+  const s=lerp(pts[n-1],pts[0],.5); ctx.moveTo(s.x,s.y);
+  for(let i=0;i<n;i++){ const m=lerp(pts[i],pts[(i+1)%n],.5); ctx.quadraticCurveTo(pts[i].x,pts[i].y,m.x,m.y); }
+  ctx.closePath();
+}
+function sparkle(ctx,p,r,color,alpha){
+  ctx.globalAlpha=alpha; ctx.fillStyle=color; ctx.beginPath();
+  ctx.moveTo(p.x,p.y-r); ctx.quadraticCurveTo(p.x,p.y,p.x+r,p.y); ctx.quadraticCurveTo(p.x,p.y,p.x,p.y+r);
+  ctx.quadraticCurveTo(p.x,p.y,p.x-r,p.y); ctx.quadraticCurveTo(p.x,p.y,p.x,p.y-r); ctx.fill(); ctx.globalAlpha=1;
+}
+function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
+
+let layer, lctx;
+function paintMakeup(ctx, f, t, W, H){
+  if(!layer || layer.width!==W || layer.height!==H){ layer=document.createElement('canvas'); layer.width=W; layer.height=H; lctx=layer.getContext('2d'); }
+
+  if(look.blush){
+    const r=f.width*0.16;
+    for(const e of f.eyes){
+      const c = e.cheek;
+      const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,r);
+      g.addColorStop(0,hexA(look.blush.hex,.5)); g.addColorStop(.5,hexA(look.blush.hex,.28)); g.addColorStop(1,hexA(look.blush.hex,0));
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(c.x,c.y,r,0,7); ctx.fill();
+    }
+  }
+
+  if(look.eye){
+    lctx.clearRect(0,0,W,H);
+    lctx.save(); lctx.filter=`blur(${Math.max(1,f.width*0.012)}px)`; lctx.fillStyle=hexA(look.eye.hex,.72);
+    for(const e of f.eyes){
+      const lift = mul(sub(centroid(e.brow),centroid(e.pts)),0.62);
+      const top = e.lid.slice().reverse().map((p,i,arr)=>{ const k=Math.sin(Math.PI*i/(arr.length-1)); return add(p,mul(lift,0.45+0.55*k)); });
+      lctx.beginPath(); lctx.moveTo(e.lid[0].x,e.lid[0].y);
+      e.lid.forEach(p=>lctx.lineTo(p.x,p.y)); top.forEach(p=>lctx.lineTo(p.x,p.y)); lctx.closePath(); lctx.fill();
+    }
+    lctx.restore();
+    lctx.globalCompositeOperation='destination-out'; lctx.fillStyle='#000';
+    for(const e of f.eyes){ lctx.beginPath(); smoothPath(lctx,e.pts); lctx.fill(); }
+    lctx.globalCompositeOperation='source-over';
+    ctx.drawImage(layer,0,0);
+    if(look.eye.shimmer) f.eyes.forEach((e,i)=>{
+      const c=centroid(e.pts), b=centroid(e.brow), w=dist(e.pts[0],e.pts[8]);
+      for(let k=0;k<6;k++){ const n=i*10+k; const p=add(lerp(c,b,.25+.3*rand(n,1)),mul(f.right,(rand(n,2)-.5)*w*1.1));
+        sparkle(ctx,p,f.width*(.012+.012*rand(n,3)),'#fff',twinkle(t,rand(n,4))); }
+    });
+  }
+
+  if(look.lip){
+    ctx.save(); ctx.filter=`blur(${Math.max(.6,f.width*0.004)}px)`;
+    ctx.beginPath(); smoothPath(ctx,f.outer); smoothPath(ctx,f.inner);
+    ctx.fillStyle=hexA(look.lip.hex,.72); ctx.fill('evenodd'); ctx.restore();
+    const mouth=centroid(f.outer), lw=dist(f.outer[0],f.outer[10]);
+    const sh=sub(mouth,mul(f.up,f.height*0.02));
+    ctx.save(); ctx.translate(sh.x,sh.y); ctx.rotate(f.angle); ctx.fillStyle='rgba(255,255,255,.3)';
+    ctx.beginPath(); ctx.ellipse(0,0,lw*.13,lw*.035,0,0,7); ctx.fill(); ctx.restore();
+    if(look.lip.shimmer){
+      const xs=f.outer.map(p=>p.x), ys=f.outer.map(p=>p.y);
+      const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+      const path=new Path2D(); const tmp=document.createElement('canvas').getContext('2d');
+      for(let k=0;k<22;k++){
+        const p=P(x0+(x1-x0)*rand(k,5), y0+(y1-y0)*rand(k,6));
+        tmp.beginPath(); smoothPath(tmp,f.outer); smoothPath(tmp,f.inner);
+        if(tmp.isPointInPath(p.x,p.y,'evenodd')) sparkle(ctx,p,f.width*.012,k%2?'#FFD66B':'#fff',twinkle(t,rand(k,7)));
+      }
+    }
+  }
+
+  if(look.glitter){
+    f.eyes.forEach((e,side)=>{
+      const out = side===0?-1:1;
+      const anchor = add(lerp(centroid(e.pts),e.cheek,.45),mul(f.right,out*f.width*.07));
+      for(let k=0;k<12;k++){ const n=side*40+k;
+        const p=add(add(anchor,mul(f.right,(rand(n,8)-.5)*f.width*.26)),mul(f.up,(rand(n,9)-.5)*f.height*.18));
+        sparkle(ctx,p,f.width*(.014+.02*rand(n,10)),GLITTER[n%5],twinkle(t,rand(n,11))); }
+    });
+    for(let k=0;k<8;k++){ const p=f.at((rand(k,12)-.5)*.8,.42+.1*rand(k,13));
+      sparkle(ctx,p,f.width*(.014+.016*rand(k,14)),GLITTER[(k+2)%5],twinkle(t,rand(k,15))); }
+  }
+
+  if(look.stars) [[-.62,.3,.2],[.66,.42,.15],[.6,.1,.1]].forEach(([r,u,s],i)=>
+    drawStar(ctx,f.at(r,u),f.width*s,f.angle+Math.sin(t*2+i)*.12));
+  if(look.hearts) [[.56,-.28,.17],[-.6,.42,.13],[-.52,-.4,.1]].forEach(([r,u,s],i)=>
+    drawHeart(ctx,f.at(r,u),f.width*s*(1+Math.sin(t*4+i*1.7)*.05),f.angle));
+  if(look.crown) drawCrown(ctx,add(f.top,mul(f.up,f.height*0.32)),f.width*0.78,f.angle);
+}
+
+function withPose(ctx,p,size,angle,draw){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(angle); ctx.scale(size/40,size/40); draw(); ctx.restore(); }
+function drawCrown(ctx,p,size,angle){
+  withPose(ctx,p,size,angle,()=>{
+    const c=new Path2D('M-17 10 L-14 -10 L-6 -1 L0 -15 L6 -1 L14 -10 L17 10 Z');
+    ctx.fillStyle='#B9851C'; ctx.translate(0,1.2); ctx.fill(c); ctx.translate(0,-1.2);
+    ctx.fillStyle='#E7B640'; ctx.fill(c); ctx.lineWidth=1.2; ctx.strokeStyle='#B9851C'; ctx.lineJoin='round'; ctx.stroke(c);
+    ctx.fillStyle='#FFF1C4'; ctx.fillRect(-16,4,32,2.2);
+    [[0,1,3,'#E85A9B'],[-9,3,2,'#7FC8E8'],[9,3,2,'#7FC8E8'],[-14,-10,1.8,'#FFF6D6'],[0,-15,1.8,'#FFF6D6'],[14,-10,1.8,'#FFF6D6']]
+      .forEach(([x,y,r,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();});
+  });
+}
+function drawStar(ctx,p,size,angle){
+  withPose(ctx,p,size,angle,()=>{
+    const s=new Path2D('M0 -20 L5.2 -6.8 L19 -6 L8.4 2.8 L12 16.6 L0 9 L-12 16.6 L-8.4 2.8 L-19 -6 L-5.2 -6.8 Z');
+    ctx.fillStyle='#FFD66B'; ctx.fill(s); ctx.lineWidth=1.6; ctx.strokeStyle='#D9A520'; ctx.lineJoin='round'; ctx.stroke(s);
+  });
+}
+function drawHeart(ctx,p,size,angle){
+  withPose(ctx,p,size,angle,()=>{
+    const h=new Path2D('M0 16 C-14 6 -20 -1 -20 -8 a9.6 9.6 0 0 1 20 -2 a9.6 9.6 0 0 1 20 2 C20 -1 14 6 0 16 Z');
+    ctx.fillStyle='#FF6FA8'; ctx.fill(h); ctx.lineWidth=1.6; ctx.strokeStyle='#C2477F'; ctx.stroke(h);
+  });
+}
+
+// ---------- Pretend face (no camera) ----------
+function cartoonPlace(W,H){ const s=Math.min(W*.68/300,H*.78/320); return {s, ox:(W-300*s)/2, oy:H-320*s+6*s}; }
+function ring(cx,cy,rx,ry,n){ return Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2; return P(cx+rx*Math.cos(a),cy+ry*Math.sin(a));}); }
+function cartoonFace(W,H){
+  const {s,ox,oy}=cartoonPlace(W,H), T=p=>P(ox+p.x*s,oy+p.y*s);
+  // ring() starts at the right corner and goes down first, so points 8..15 then 0 run over the top lid.
+  const eye=(cx)=>{ const pts=ring(cx,158,18,11,16).map(T); return {
+    pts, lid:[8,9,10,11,12,13,14,15,0].map(i=>pts[i]),
+    brow:[-20,-10,0,10,20].map(d=>T(P(cx+d,128+d*d/90))), cheek:T(P(cx<150?98:202,204)) }; };
+  const eyes=[eye(114),eye(186)];
+  return finishFace(eyes, ring(150,228,32,13,20).map(T), ring(150,228,22,2,20).map(T), T(P(150,58)), T(P(150,275)), 190*s);
+}
+function drawCartoon(ctx,W,H){
+  const {s,ox,oy}=cartoonPlace(W,H);
+  ctx.save(); ctx.translate(ox,oy); ctx.scale(s,s);
+  const fill=(c,f)=>{ctx.fillStyle=c;ctx.beginPath();f();ctx.fill();};
+  fill('#6B3E2E',()=>ctx.ellipse(150,160,122,140,0,0,7));
+  fill('#EBBE9E',()=>ctx.rect(110,250,80,80));
+  fill('#F5D0B5',()=>ctx.ellipse(150,165,95,110,0,0,7));
+  ctx.fillStyle='#6B3E2E'; ctx.fill(new Path2D('M56 150 Q62 58 150 52 Q238 58 244 150 Q214 96 150 104 Q92 98 56 150 Z'));
+  for(const x of [114,186]){
+    fill('#fff',()=>ctx.ellipse(x,159,16,10,0,0,7));
+    fill('#3B2330',()=>ctx.arc(x,160,10,0,7));
+    fill('#fff',()=>ctx.arc(x+3,157,3.5,0,7));
+    ctx.strokeStyle='#6B3E2E'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-20,132); ctx.quadraticCurveTo(x,122,x+20,132); ctx.stroke();
+  }
+  ctx.strokeStyle='#3B2330'; ctx.lineWidth=2.5; ctx.stroke(new Path2D('M100 152 L95 146 M108 149 L105 142 M200 152 L205 146 M192 149 L195 142'));
+  ctx.strokeStyle='#D9A88A'; ctx.lineWidth=3; ctx.stroke(new Path2D('M146 188 Q150 196 155 190'));
+  ctx.fillStyle='#E09A9A'; ctx.fill(new Path2D('M120 228 Q135 214 150 223 Q165 214 180 228 Q150 256 120 228 Z'));
+  ctx.restore();
+}
+
+// ---------- Mirror ----------
+const canvas=$('canvas'), ctx=canvas.getContext('2d'), video=$('video'), glass=$('glass');
+let landmarker=null, live=false, lastVideoTime=-1, smooth=null, missed=0;
+
+function sizeCanvas(){
+  const r=glass.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.round(r.width*d), H=Math.round(r.height*d);
+  if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; }
+  return {W,H,d};
+}
+
+/** Where the mirrored video lands in the canvas ("cover" fit). */
+function coverMap(W,H){
+  const vw=video.videoWidth||1280, vh=video.videoHeight||720, s=Math.max(W/vw,H/vh);
+  const dw=vw*s, dh=vh*s, ox=(W-dw)/2, oy=(H-dh)/2;
+  return {dw,dh,ox,oy, pt:l=>P(ox+(1-l.x)*dw, oy+l.y*dh)};
+}
+
+function drawWash(ctx,W,H,t){
+  const age=(t-ui.washStart)/1000; if(ui.washStart<0||age>1.8) return;
+  for(let i=0;i<26;i++){
+    const x=rand(i,20)*W+Math.sin(age*4+i)*8, sp=.5+rand(i,21), y=H*(1.1-age*sp*.8)+rand(i,22)*H*.4, r=(8+rand(i,23)*26)*(W/600+.5);
+    ctx.fillStyle='rgba(91,155,213,.12)'; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x-r*.3,y-r*.35,r*.22,r*.15,-.5,0,7); ctx.fill();
+  }
+}
+
+function frame(now){
+  const {W,H}=sizeCanvas(), t=now/1000;
+  ctx.clearRect(0,0,W,H);
+  let face=null;
+  if(live && video.readyState>=2){
+    const m=coverMap(W,H);
+    ctx.save(); ctx.translate(W,0); ctx.scale(-1,1);
+    ctx.drawImage(video, W-m.ox-m.dw, m.oy, m.dw, m.dh); ctx.restore();
+    if(landmarker && video.currentTime!==lastVideoTime){
+      lastVideoTime=video.currentTime;
+      try{
+        const res=landmarker.detectForVideo(video, now);
+        const lm=res.faceLandmarks && res.faceLandmarks[0];
+        if(lm){
+          const raw=lm.map(p=>({x:p.x,y:p.y}));
+          smooth = smooth && smooth.length===raw.length ? smooth.map((p,i)=>({x:p.x+(raw[i].x-p.x)*.6,y:p.y+(raw[i].y-p.y)*.6})) : raw;
+          missed=0;
+        } else if(++missed>8) smooth=null;
+      }catch(e){ console.warn(e); }
+    }
+    if(smooth) face=faceFromMesh(smooth.map(m.pt));
+    setBubbleHint(!smooth && !!landmarker);
+  } else {
+    drawCartoon(ctx,W,H);
+    face=cartoonFace(W,H);
+  }
+  if(face) paintMakeup(ctx,face,t,W,H);
+  drawWash(ctx,W,H,now);
+  // Glass shine
+  ctx.save(); ctx.translate(W*.2,H*.3); ctx.rotate(.31); ctx.fillStyle=`rgba(255,255,255,${live?.1:.4})`;
+  ctx.beginPath(); ctx.ellipse(0,0,W*.045,H*.16,0,0,7); ctx.fill(); ctx.restore();
+  requestAnimationFrame(frame);
+}
+
+let hinting=false, savedBubble='';
+function setBubbleHint(on){
+  if(on===hinting) return; hinting=on; const b=$('bubble');
+  if(on){ savedBubble=b.textContent; b.textContent='Peek in the mirror, princess!'; }
+  else if(savedBubble) b.textContent=savedBubble;
+}
+
+function setStatus(text){ const el=$('status'); el.textContent=text; el.hidden=(text==='Magic mirror'); }
+
+async function startCamera(){
+  $('startBox').hidden=true;
+  if(!navigator.mediaDevices?.getUserMedia){ setStatus('This browser can’t use the camera here. Pretend mirror.'); return; }
+  setStatus('Waking up the magic mirror…');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream; await video.play(); live=true;
+    setStatus('Loading the face magic…');
+  }catch(e){
+    console.warn(e);
+    setStatus(e.name==='NotAllowedError'?'Camera is off. Allow it in the browser to use the magic mirror.':'No camera found. Pretend mirror.');
+    $('startBox').hidden=false; return;
+  }
+  try{
+    const vision=await import(`${MP_BASE}/vision_bundle.mjs`);
+    const files=await vision.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+    const opts=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numFaces:1});
+    try{ landmarker=await vision.FaceLandmarker.createFromOptions(files,opts('GPU')); }
+    catch(e){ landmarker=await vision.FaceLandmarker.createFromOptions(files,opts('CPU')); }
+    setStatus('Magic mirror');
+  }catch(e){
+    console.warn(e); setStatus('Face magic didn’t load. Check the internet and reload.');
+  }
+}
+$('startBtn').onclick=startCamera;
+
+// ---------- Photos ----------
+$('snapBtn').onclick=()=>{
+  const {W,H}=sizeCanvas(), pad=Math.round(W*.05), cap=Math.round(W*.12);
+  const out=document.createElement('canvas'); out.width=W+pad*2; out.height=H+pad*2+cap;
+  const o=out.getContext('2d');
+  o.fillStyle='#FBE3EE'; o.fillRect(0,0,out.width,out.height);
+  o.fillStyle='#F6C9DD'; for(let y=14;y<out.height;y+=28) for(let x=14;x<out.width;x+=28){o.beginPath();o.arc(x,y,2.5,0,7);o.fill();}
+  const arch=(x,y,w,h,r)=>{ o.beginPath(); const tr=Math.min(w/2,h-r); o.moveTo(x,y+h-r); o.arcTo(x,y,x+w/2,y,tr); o.arcTo(x+w,y,x+w,y+h,tr); o.arcTo(x+w,y+h,x,y+h,r); o.arcTo(x,y+h,x,y,r); o.closePath(); };
+  const b=Math.round(W*.025);
+  arch(pad-b,pad-b,W+b*2,H+b*2,28); o.fillStyle='#E7B640'; o.fill();
+  o.save(); arch(pad,pad,W,H,18); o.clip(); o.fillStyle='#EDE4FA'; o.fillRect(pad,pad,W,H); o.drawImage(canvas,pad,pad); o.restore();
+  o.fillStyle='#5B1840'; o.font=`700 ${Math.round(cap*.5)}px Fredoka, sans-serif`; o.textAlign='center';
+  o.fillText('Princess Lexi', out.width/2, H+pad*2+cap*.62);
+  photos.unshift(out.toDataURL('image/jpeg',.9));
+  const f=$('flash'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  say('Beautiful picture!'); render();
+};
+
+let current=-1;
+function openBook(){
+  $('grid').innerHTML = photos.length ? photos.map((src,i)=>`<img src="${src}" data-i="${i}" alt="Princess photo ${i+1}">`).join('')
+    : '<div class="empty">No photos yet.<br>Tap Take a photo at the mirror!</div>';
+  $('book').classList.add('open');
+}
+$('photosBtn').onclick=openBook;
+$('closeBook').onclick=()=>$('book').classList.remove('open');
+$('grid').onclick=e=>{ const i=e.target.dataset?.i; if(i==null) return; current=+i; $('bigImg').src=photos[current]; $('big').classList.add('open'); };
+$('keepBig').onclick=()=>$('big').classList.remove('open');
+$('trashBig').onclick=()=>{ photos.splice(current,1); $('big').classList.remove('open'); render(); openBook(); };
+$('saveBig').onclick=()=>{ const a=document.createElement('a'); a.href=photos[current]; a.download=`princess-lexi-${Date.now()}.jpg`; a.click(); };
+
+// Keep the mirror's top a true half circle at any size.
+const frameEl=document.querySelector('.frame');
+new ResizeObserver(()=>{
+  const fr=frameEl.getBoundingClientRect(), g=glass.getBoundingClientRect();
+  const R=Math.min(fr.width/2, fr.height-28), r=Math.min(g.width/2, g.height-18);
+  frameEl.style.borderRadius=`${R}px ${R}px 28px 28px`;
+  glass.style.borderRadius=`${r}px ${r}px 18px 18px`;
+}).observe(frameEl);
+
+render();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
