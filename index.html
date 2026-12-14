@@ -286,7 +286,7 @@ const LINERS = [sh('Black','#141012'), sh('Brown','#4A2C20'), sh('Plum','#5A2346
 const LINER_STYLES = [['classic','Classic'],['winged','Winged'],['cat','Cat eye'],['smoky','Smoky'],['lower','Lower lash']];
 const BLUSH = [sh('Rosy','#E46A8D'), sh('Peachy','#F1987A'), sh('Candy','#FF7EAF'), sh('Rosewood','#B5555E'), sh('Coral','#FF8468'), sh('Berry','#A5396A')];
 const PAINTS = ['#F25C9A','#D22A3F','#F2675A','#F6C945','#7ED3B2','#7FBFEA','#5F7FE0','#9150C9','#FFFFFF','#1A1216','#D9A93C'];
-const SIZES = [[.015,8],[.03,14],[.055,22]];
+const SIZES = [[.022,9],[.03,14],[.055,22]];
 const find = (list,name) => list.find(s=>s.name===name) || null;
 const LOOKS = [
   {name:'Everyday Princess', note:'Soft and sweet', lip:['Petal','satin'], eye:'Champagne', liner:['Brown','classic'], blush:'Rosy', glow:true},
@@ -578,7 +578,7 @@ function paintEyeshadow(ctx,f,W,H,t){
 function linerPath(e,f,thick,wing,lower){
   const U=e.up, n=U.length-1, top=[];
   const base=U.map(p=>add(p,mul(e.lift,-thick*.15)));
-  U.forEach((p,i)=>{ const t=i/n; top.push(add(p,mul(e.lift,thick*(.25+.75*t)))); });
+  U.forEach((p,i)=>{ const t=i/n; top.push(add(p,mul(e.lift,thick*(.4+.6*t)))); });
   const path=new Path2D(); path.moveTo(base[0].x,base[0].y);
   smooth(path,base,false);
   if(wing>0){
@@ -597,13 +597,13 @@ function linerPath(e,f,thick,wing,lower){
 }
 function paintLiner(ctx,f,W,H,t){
   const s=look.liner, st=look.linerStyle, k=amt.liner;
-  const thickBase=f.width*.0085*(.7+.6*k);
+  const thickBase=f.width*.017*(.7+.6*k);
   if(st==='smoky'){
     const c=scratch(W,H);
     for(const e of f.eyes){
-      feather(c,linerPath(e,f,thickBase*3.2,.08,0),s.hex,e.w*.1);
+      feather(c,linerPath(e,f,thickBase*2.2,.08,0),s.hex,e.w*.1);
       const lp=new Path2D(); smooth(lp,e.lo,false);
-      c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*2.2; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=e.w*.08; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(lp); c.restore();
+      c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*1.4; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=e.w*.08; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(lp); c.restore();
     }
     cutEyes(c,f); blend(ctx,[['multiply',.75*k],['source-over',.35*k]]);
   }
@@ -611,14 +611,14 @@ function paintLiner(ctx,f,W,H,t){
   for(const e of f.eyes){
     if(st==='lower'){
       const lp=new Path2D(); smooth(lp,e.lo.slice(2),false);
-      c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*.8; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=thickBase*.6; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(lp); c.restore();
+      c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*.6; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=thickBase*.4; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(lp); c.restore();
       continue;
     }
     const wing={classic:0,winged:.34,cat:.48,smoky:.1}[st]||0;
     const thick={classic:1,winged:1.25,cat:1.45,smoky:1}[st]*thickBase;
     const p=linerPath(e,f,thick,wing,st==='cat'?.45:0);
-    feather(c,p,s.hex,thickBase*.35);
-    if(p.__lower){ c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*.75; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=thickBase*.4; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(p.__lower); c.restore(); }
+    feather(c,p,s.hex,thickBase*.22);
+    if(p.__lower){ c.save(); c.strokeStyle=s.hex; c.lineWidth=thickBase*.5; c.lineCap='round'; c.shadowColor=s.hex; c.shadowBlur=thickBase*.3; c.shadowOffsetX=OFF; c.translate(-OFF,0); c.stroke(p.__lower); c.restore(); }
   }
   cutEyes(c,f);
   blend(ctx,[['source-over',.9*Math.min(1,k+.15)]]);
